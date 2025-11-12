@@ -1,4 +1,5 @@
 from neo4j_connection import Neo4jConnection
+import os
 
 conn = Neo4jConnection(
    uri=os.getenv("NEO4J_URI"),
