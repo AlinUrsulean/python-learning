@@ -2,15 +2,7 @@ from dotenv import load_dotenv
 import os
 
 load_dotenv()
-
-print("DEBUG:")
-print("URI:", repr(os.getenv("NEO4J_URI")))
-print("USER:", repr(os.getenv("NEO4J_USER")))
-print("PASS:", repr(os.getenv("NEO4J_PASSWORD")))
-print("--------------------")
-
 from neo4j_connection import Neo4jConnection
-# 🔌 Conectare la Neo4j
 conn = Neo4jConnection(
    uri=os.getenv("NEO4J_URI"),
    user=os.getenv("NEO4J_USER"),
@@ -18,10 +10,7 @@ conn = Neo4jConnection(
 )
 
 def add_person_and_relationship():
-    """
-    Primește input dinamic de la user (simulând frontend-ul)
-    și creează noduri și relații în Neo4j.
-    """
+
     name = input("Nume persoană: ").strip()
     age = input("Vârstă: ").strip()
     friend_name = input("Cunoaște pe cineva? (lasă gol dacă nu): ").strip()
@@ -30,10 +19,8 @@ def add_person_and_relationship():
         print("Input invalid!")
         return
     
-    # Convertim vârsta la int
     age = int(age)
 
-    # 🔹 Creăm nodul dacă nu există deja
     conn.execute_query(
         """
         MERGE (p:Person {name: $name})
@@ -45,7 +32,6 @@ def add_person_and_relationship():
 
     print(f"✅ Persoana {name} a fost adăugată în graf!")
 
-    # 🔹 Dacă userul a specificat un prieten, creăm relația
     if friend_name:
         conn.execute_query(
             """
@@ -59,7 +45,6 @@ def add_person_and_relationship():
         print(f"🔗 {name} acum îl cunoaște pe {friend_name}!")
 
 def show_social_graph():
-    """Afișează toți oamenii și relațiile dintre ei."""
     result = conn.execute_query(
         """
         MATCH (a:Person)-[r:KNOWS]->(b:Person)
@@ -75,7 +60,6 @@ def show_social_graph():
         print(f"  {r['from']} ➜ {r['to']}")
 
 def show_all_people():
-    """Afișează toate nodurile Person."""
     result = conn.execute_query(
         "MATCH (p:Person) RETURN p.name AS name, p.age AS age"
     )
